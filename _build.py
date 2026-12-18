@@ -79,7 +79,7 @@ FOOT = """
 <footer class="footer{ruled}">
   <div class="footer-inner">
     <span class="logo" role="img" aria-label="Melange"><span class="logo-mark"></span><span class="logo-word" aria-hidden="true">Melange</span></span>
-    <p class="copy">&copy; 2026 Melange Space Technologies Corp. El Segundo, California.</p>
+    <p class="copy">&copy; 2026 Melange Space Technologies Corp. Hawthorne, California.</p>
     <span class="credit">Crater image: NASA Scientific Visualization Studio</span>
     <a class="foot-link" href="https://www.linkedin.com/company/melange-space/" target="_blank" rel="noopener">LinkedIn</a>
   </div>
@@ -100,7 +100,7 @@ ORG = """
     "url": "https://melangespace.com/",
     "logo": "https://melangespace.com/assets/logo.png",
     "founder": { "@type": "Person", "name": "Russell Boyer" },
-    "address": { "@type": "PostalAddress", "addressLocality": "El Segundo", "addressRegion": "CA", "addressCountry": "US" },
+    "address": { "@type": "PostalAddress", "addressLocality": "Hawthorne", "addressRegion": "CA", "addressCountry": "US" },
     "email": "russell@melangespace.com",
     "sameAs": ["https://www.linkedin.com/company/melange-space/"]
   }
@@ -108,7 +108,7 @@ ORG = """
 
 MAIL = "mailto:russell@melangespace.com"
 
-LOC = "Los Angeles, CA (El Segundo for now). On site, full time"
+LOC = "Hawthorne, CA. On site, full time"
 
 # Roles match the jobs in Dover.
 # Set PROPULSION = False to drop that row if Russell says no.
@@ -138,10 +138,10 @@ ROLES = "\n".join(r for r in [
 ROLES_BLOCK = (f"""      <ul class="roles">
 {ROLES}
       </ul>
-      <p class="fine">All roles are on site in Los Angeles (El Segundo for now) and require being a U.S. person as defined by ITAR. Don't see your role? <a href="{MAIL}">russell@melangespace.com</a></p>""" if ROLES_PUBLIC else
+      <p class="fine">All roles are on site in Hawthorne, California, and require being a U.S. person as defined by ITAR. Don't see your role? <a href="{MAIL}">russell@melangespace.com</a></p>""" if ROLES_PUBLIC else
 f"""      <p class="lede">Open roles are posted here soon. If you want in now, write to us.</p>
       <a class="btn" href="{MAIL}?subject=Careers">Get in touch</a>
-      <p class="fine">All roles are on site in Los Angeles (El Segundo for now) and require being a U.S. person as defined by ITAR.</p>""")
+      <p class="fine">All roles are on site in Hawthorne, California, and require being a U.S. person as defined by ITAR.</p>""")
 
 PAGES = {
     "index.html": dict(
@@ -210,7 +210,7 @@ PAGES = {
     </div>
     <dl class="details reveal">
       <div><dt>Email</dt><dd><a href="{MAIL}">russell@melangespace.com</a></dd></div>
-      <div><dt>Location</dt><dd>El Segundo, California</dd></div>
+      <div><dt>Location</dt><dd>Hawthorne, California</dd></div>
       <div><dt>Company</dt><dd>Melange Space Technologies Corp.</dd></div>
     </dl>
   </section>
