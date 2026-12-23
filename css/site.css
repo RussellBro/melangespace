@@ -88,10 +88,11 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .foot :first-child { margin-right: auto; }
 
 @media (max-width: 760px) {
-  .nav > * { padding: 0 14px; } .home b { display: none; }
+  .nav { background: var(--ink); } .nav > * { padding: 0 14px; } .home b { display: none; }
   .over { min-height: 130svh; } .over.late { min-height: 200svh; padding-bottom: 9svh; }
   .strip { grid-template-columns: 1fr; gap: 6px; } .strip b { font-size: 40vw; }
   .doors, .facts { grid-template-columns: 1fr; } .doors a { min-height: 44vw; font-size: 21vw; }
-  .roles strong { font-size: 12.6vw; }
+  .roles strong { font-size: 12.6vw; margin: 4px 0 8px; }
+  .roles a { grid-template-columns: minmax(0, 1fr); gap: 0; } .roles strong, .roles span { grid-column: 1; grid-row: auto; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } .drop { height: auto; } }
