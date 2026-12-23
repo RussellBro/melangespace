@@ -29,7 +29,7 @@
   layout(location=0) in vec2 a; uniform sampler2D T; uniform mat4 M; uniform vec2 K; uniform vec4 P[3];
   out vec3 w; out float wave;
   void main(){
-    vec2 p=a*K*.5; vec2 uv=vec2(a.x*.5+.5,.5-a.y*.5); float z=texture(T,uv).z; wave=0.;
+    vec2 b=a*(.45+.55*a*a); vec2 p=b*K*.5; vec2 uv=vec2(b.x*.5+.5,.5-b.y*.5); float z=texture(T,uv).z; wave=0.;
     for(int i=0;i<3;i++){ if(P[i].w<=0.) continue; float d=distance(p,P[i].xy), r=P[i].z*15.;
       float e=exp(-pow((d-r)/2.1,2.))*P[i].w*exp(-r*.028); wave+=e; z+=e*1.5*sin((d-r)*1.6+1.57); }
     w=vec3(p,z); gl_Position=M*vec4(w,1.);
@@ -38,7 +38,7 @@
   precision highp float; precision highp sampler2D;
   in vec3 w; in float wave; out vec4 c;
   uniform sampler2D T,X; uniform vec2 K; uniform vec4 box; uniform vec3 sun, eye;
-  uniform float unk, night, dark, map, ink, intro, fog; uniform int N;
+  uniform float near, unk, night, dark, map, ink, intro, fog; uniform int N;
   float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
   float cell(vec2 k,uint z){ uvec2 q=uvec2(ivec2(k)+4096); uint n=q.x*374761393u+q.y*668265263u+z*2246822519u; n=(n^(n>>13))*1274126177u; n^=n>>16; return float(n&65535u)/65535.; }
   float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
@@ -47,9 +47,9 @@
   void main(){
     vec4 t=texture(T,U(w.xy)); vec3 n=normalize(vec3(-t.xy,1.));
     // sharp, real shadows: walk toward the sun over the height field
-    float s=1., d=.12+.09*hash(gl_FragCoord.xy*.71);
-    for(int i=0;i<N;i++){ vec3 q=w+sun*d; if(q.z>3.2||abs(q.x)>K.x*.5||abs(q.y)>K.y*.5) break; float hh=texture(T,U(q.xy)).z;
-      s=min(s,.5+(q.z-hh)/(d*.035)*.5); if(s<=0.) break; d*=1.13; d+=.05; }
+    float s=1., d=near*(1.+.75*cell(floor(gl_FragCoord.xy),9u));
+    for(int i=0;i<N;i++){ vec3 q=w+sun*d; if(q.z>3.2||abs(q.x)>K.x*.5||abs(q.y)>K.y*.5) break; float hh=textureLod(T,U(q.xy),clamp(log2(d*.9),0.,3.)).z;
+      s=min(s,.5+(q.z-hh)/(d*.035)*.5); if(s<=0.) break; d*=1.14; d+=near*.4; }
     s=clamp(s,0.,1.); float l=max(dot(n,sun),0.)/max(sun.z,.12);
     float lit=s*clamp(l*.62+.1,0.,1.45);
     float g=hash(floor(gl_FragCoord.xy)+.5)-.5;
@@ -86,9 +86,9 @@
   var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
   gl.linkProgram(pr); gl.useProgram(pr);
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { root.classList.add('nogl'); cv.remove(); return; }
-  var L = {}; ['unk', 'T', 'X', 'M', 'K', 'P', 'box', 'sun', 'eye', 'night', 'dark', 'map', 'ink', 'intro', 'fog', 'N'].forEach(function (k) { L[k] = gl.getUniformLocation(pr, k); });
+  var L = {}; ['near', 'unk', 'T', 'X', 'M', 'K', 'P', 'box', 'sun', 'eye', 'night', 'dark', 'map', 'ink', 'intro', 'fog', 'N'].forEach(function (k) { L[k] = gl.getUniformLocation(pr, k); });
 
-  var gw = phone ? 300 : 450, gh = phone ? 200 : 300, v = new Float32Array((gw + 1) * (gh + 1) * 2), ix = new Uint32Array(gw * gh * 6), k = 0;
+  var gw = phone ? 420 : 660, gh = phone ? 280 : 440, v = new Float32Array((gw + 1) * (gh + 1) * 2), ix = new Uint32Array(gw * gh * 6), k = 0;
   for (y = 0; y <= gh; y++) for (x = 0; x <= gw; x++) { v[k++] = x / gw * 2 - 1; v[k++] = y / gh * 2 - 1; }
   for (k = 0, y = 0; y < gh; y++) for (x = 0; x < gw; x++) { var q = y * (gw + 1) + x; ix.set([q, q + 1, q + gw + 1, q + 1, q + gw + 2, q + gw + 1], k); k += 6; }
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
@@ -98,13 +98,14 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); }
   tex(0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, W, H, 0, gl.RGBA, gl.FLOAT, tx); gl.uniform1i(L.T, 0);
+  var near = .12;
   tex(1, true); gl.uniform1i(L.X, 1); gl.uniform2f(L.K, KX, KY); gl.enable(gl.DEPTH_TEST);
 
   /* ---------- the headline, set to fill the view ---------- */
   var lines = JSON.parse(host.dataset.lines), tall = JSON.parse(host.dataset.tall || host.dataset.lines), zoom = +(host.dataset.zoom || 1);
   var view = { w: 60, h: 34 }, box = [0, 0, 1, 1], ty = document.createElement('canvas');
   function layout() {
-    var r = host.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, phone ? 1.6 : 1.75);
+    var r = host.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, phone ? 2.4 : 2);
     cv.width = Math.round(cv.clientWidth * dpr * res); cv.height = Math.round(cv.clientHeight * dpr * res);
     var A = cv.clientWidth / cv.clientHeight;
     view.w = Math.min(61, 38 * A) / zoom; view.h = view.w / A;
@@ -146,7 +147,7 @@
   }
   function frame(now) {
     raf = 0; if (!vis) return;
-    var dt = Math.min(.05, (now - t0) / 1000 || .016); t0 = now;
+    var raw = (now - t0) / 1000, dt = Math.min(.05, raw || .016); t0 = now;
     var tn = root.dataset.mode === 'night' ? 1 : 0, at = where(), ks = still ? 1 : 1 - Math.exp(-dt * 7);
     if (touch) goal.az = 2.35 + Math.min(1.5, scrollY / innerHeight) * 1.1;
     S.night += (tn - S.night) * ks; S.az += (goal.az - S.az) * ks * .7; S.el += (goal.el - S.el) * ks * .7; S.at += (at - S.at) * (still ? 1 : 1 - Math.exp(-dt * 10));
@@ -154,7 +155,7 @@
     pings = pings.filter(function (p) { p.t += dt; return p.t < 4; });
     var busy = pings.length || intro < 99 || Math.abs(tn - S.night) + Math.abs(goal.az - S.az) + Math.abs(goal.el - S.el) + Math.abs(at - S.at) > .003;
     if (busy || dirty) draw();
-    dirty = false; if (busy) kick(); spy(dt, busy);
+    dirty = false; if (busy) kick(); spy(raw, busy);
   }
   function draw() {
     var a = S.at, d1 = ease(a), d2 = ease(a - 1), top = view.h / 2 / Math.tan(FOV / 2), port = cv.width < cv.height;
@@ -165,12 +166,18 @@
     gl.viewport(0, 0, cv.width, cv.height); var B = d1 > .5 || S.night > .5 ? [.075, .012, 0] : [1, .318, .055]; gl.clearColor(B[0], B[1], B[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix4fv(L.M, false, M); gl.uniform4fv(L.P, P); gl.uniform4fv(L.box, box);
     gl.uniform3f(L.sun, Math.cos(S.az) * Math.cos(el), Math.sin(S.az) * Math.cos(el), Math.sin(el));
-    gl.uniform1f(L.night, S.night); gl.uniform1f(L.dark, d1); gl.uniform1f(L.unk, ease((a - 1.15) / .6)); gl.uniform1f(L.map, Math.max(0, Math.min(1, a - 1.75) / 1)); gl.uniform1f(L.ink, 1 - ease(a * 2.4));
+    gl.uniform1f(L.near, near); gl.uniform1f(L.night, S.night); gl.uniform1f(L.dark, d1); gl.uniform1f(L.unk, ease((a - 1.15) / .6)); gl.uniform1f(L.map, Math.max(0, Math.min(1, a - 1.75) / 1)); gl.uniform1f(L.ink, 1 - ease(a * 2.4));
     gl.uniform1f(L.intro, intro); gl.uniform1f(L.fog, d1 * (1 - d2)); gl.uniform1i(L.N, phone ? 38 : 48);
     gl.drawElements(gl.TRIANGLES, ix.length, gl.UNSIGNED_INT, 0);
   }
-  // if a machine struggles, draw fewer pixels
-  var slow = 0, seen = 0; function spy(dt, busy) { if (!busy || res < .55) return; if (++seen < 12) return; slow = dt > .034 ? slow + 1 : Math.max(0, slow - 1); if (slow > 14) { slow = 0; res *= .75; layout(); } }
+  // if a machine struggles, draw fewer pixels; if that doesn't help (a phone in low power mode holds every page at 30 frames), go back to sharp
+  var seen = 0, sum = 0, was = 0, settled = false;
+  function spy(raw, busy) {
+    if (!busy || settled || raw < .004 || raw > .25) return; if (++seen <= 8) return; sum += raw; if (seen < 32) return;
+    var mean = sum / 24; seen = sum = 0;
+    if (was) { if (mean > was * .88) { res /= .75; settled = true; layout(); } was = 0; }
+    else if (mean > .03 && res > .5) { was = mean; res *= .75; layout(); }
+  }
   var raf = 0; function kick() { if (!raf) raf = requestAnimationFrame(frame); }
   function wake() { dirty = true; if (!raf) { t0 = performance.now(); kick(); } }
   function hit(e) { var r = cv.getBoundingClientRect(), X = ((e.clientX - r.left) / r.width * 2 - 1) * cam.A / cam.F, Y = (1 - (e.clientY - r.top) / r.height * 2) / cam.F;
@@ -182,5 +189,32 @@
   new MutationObserver(wake).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
   new IntersectionObserver(function (e) { vis = e[0].isIntersecting; if (vis) wake(); }).observe(host);
   document.fonts.load('900 expanded 100px Archivo', 'MELANGE').catch(function () {}).then(function () { return document.fonts.load('900 condensed 100px Archivo', 'MELANGE'); }).catch(function () {}).then(function () { layout(); root.classList.add('gl'); wake(); });
+
+  /* ---------- the sharp ground: the same LOLA map every 30 m, fetched once the page is up ---------- */
+  var FW = 2400, FH = 1600, FLO = -2871.52, FQ = .25;
+  function sharpen() {
+    if (!window.DecompressionStream || gl.getParameter(gl.MAX_TEXTURE_SIZE) < FW) return;
+    fetch('assets/ground-30m.bin?v=1').then(function (r) { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); }).then(function (buf) {
+      var b = new Uint8Array(buf), n = FW * FH, v = new Int32Array(n), z = new Float32Array(n), kz = FQ / 1000 * EX, k0 = FLO / 1000 * EX, y = 0, t = null, g = 2 * KX / FW;
+      if (b.length !== n * 2) return;
+      function rows() { seen = sum = 0; // undo the packing a few rows at a time, so scrolling stays smooth
+        for (var e = Math.min(FH, y + 100); y < e; y++) for (var x = 0, o = y * FW; x < FW; x++, o++) {
+          var c = b[o] | b[o + n] << 8; c = c >>> 1 ^ -(c & 1); v[o] = c + (x ? v[o - 1] : 0) + (y ? v[o - FW] : 0) - (x && y ? v[o - FW - 1] : 0); z[o] = v[o] * kz + k0; }
+        if (y < FH) return setTimeout(rows, 0); y = 0; gl.activeTexture(gl.TEXTURE2); t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 5, gl.RGBA16F, FW, FH); normals();
+      }
+      function normals() { seen = sum = 0;
+        var m = Math.min(100, FH - y), a = new Float32Array(FW * m * 4), i = 0;
+        for (var e = y + m, y0 = y; y < e; y++) for (var x = 0, o = y * FW; x < FW; x++, o++) {
+          a[i++] = (z[x < FW - 1 ? o + 1 : o] - z[x ? o - 1 : o]) / g; a[i++] = (z[y ? o - FW : o] - z[y < FH - 1 ? o + FW : o]) / g; a[i++] = z[o]; a[i++] = 1; }
+        gl.activeTexture(gl.TEXTURE2); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y0, FW, m, gl.RGBA, gl.FLOAT, a);
+        if (y < FH) return setTimeout(normals, 0);
+        var mip = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'); if (mip) gl.generateMipmap(gl.TEXTURE_2D);
+        [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR]].forEach(function (p) { gl.texParameteri(gl.TEXTURE_2D, p[0], p[1]); });
+        gl.uniform1i(L.T, 2); near = .045; root.classList.add('sharp'); wake();
+      }
+      rows();
+    }).catch(function () {});
+  }
+  if (document.readyState === 'complete') sharpen(); else addEventListener('load', sharpen);
   window.__ground = { ping: function (x, y) { pings.push({ x: x, y: y, t: 0 }); wake(); }, state: S, skip: function () { intro = 99; wake(); } };
 })();
