@@ -4,37 +4,52 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Melange Space</title>
-  <meta name="description" content="Melange Space. Our website is being rebuilt.">
-  <meta name="robots" content="noindex">
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="icon" href="/assets/favicon.png" type="image/png">
-  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
-  <style>
-    html, body { height: 100%; margin: 0; }
-    body {
-      background: #0B0D10; color: #EDEBE7;
-      font-family: "Inter", system-ui, sans-serif; font-weight: 300;
-      display: flex; align-items: center; justify-content: center;
-      padding: 24px; box-sizing: border-box; text-align: center;
-    }
-    main { max-width: 560px; }
-    .lockup { display: inline-flex; align-items: center; gap: 14px; margin-bottom: 44px; }
-    .mark { width: 44px; aspect-ratio: 184 / 135; background: currentColor;
-      -webkit-mask: url(/assets/mark.png) center / contain no-repeat; mask: url(/assets/mark.png) center / contain no-repeat; }
-    .word { font-family: "Archivo", sans-serif; font-stretch: 125%; font-weight: 400;
-      font-size: 17px; letter-spacing: .32em; margin-right: -.32em; }
-    p { font-size: 18px; line-height: 1.6; margin: 0 0 14px; color: #CFCCC6; }
-    a { color: #EDEBE7; text-underline-offset: 4px; }
-  </style>
+  <meta name="description" content="Water on the Moon is rocket fuel. Melange Space maps what lies beneath the lunar surface, the first step to building the first industry beyond Earth.">
+  <meta property="og:title" content="Melange Space">
+  <meta property="og:description" content="Water on the Moon is rocket fuel. Melange Space maps what lies beneath the lunar surface, the first step to building the first industry beyond Earth.">
+  <meta property="og:image" content="https://melangespace.com/assets/og.jpg">
+  <meta property="og:url" content="https://melangespace.com/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://melangespace.com/">
+  <link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" href="assets/favicon.png" type="image/png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <script>(function(){var m=null;try{m=localStorage.getItem('mode')}catch(e){}if(m!=='day'&&m!=='night')m=matchMedia('(prefers-color-scheme: dark)').matches?'night':'day';document.documentElement.dataset.mode=m})()</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&display=swap">
+  <link rel="stylesheet" href="css/site.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Melange Space Technologies Corp.", "alternateName": "Melange Space", "url": "https://melangespace.com/", "founder": {"@type": "Person", "name": "Russell Boyer"}, "address": {"@type": "PostalAddress", "addressLocality": "Hawthorne", "addressRegion": "CA", "addressCountry": "US"}, "email": "russell@melangespace.com", "sameAs": ["https://www.linkedin.com/company/melange-space/"]}</script>
 </head>
 <body>
-  <main>
-    <div class="lockup"><span class="mark" role="img" aria-label="Melange"></span><span class="word">MELANGE</span></div>
-    <p>We're rebuilding our website.</p>
-    <p>In the meantime, we're happy to share what we're working&nbsp;on.<br><a href="mailto:russell@melangespace.com">russell@melangespace.com</a></p>
-  </main>
+<header class="nav">
+  <a class="home" href="index.html" aria-label="Melange Space home"><span class="mark"></span><b>Melange</b></a>
+  <button type="button" aria-label="Switch between day and night"></button>
+  <a href="careers.html">Careers</a>
+  <a href="contact.html">Contact</a>
+</header>
+<main>
+<h1 class="sr big">Building the first industry beyond Earth</h1>
+<div class="ground" data-ground data-lines='["BUILDING THE","FIRST INDUSTRY","BEYOND EARTH"]' data-tall='["BUILDING","THE FIRST","INDUSTRY","BEYOND","EARTH"]'>
+  <section class="first" data-at="0"><p class="tip" aria-hidden="true"></p></section>
+  <section class="over" data-at="1"><div>
+    <h2 class="say">Water on the Moon is rocket fuel. The first to find it will hold the keys to deep space.</h2>
+    <p class="say">A gold rush is coming, and this time the gold is water.</p>
+  </div></section>
+  <div data-at="1.75" style="height:1px"></div>
+  <section class="over late" data-at="3" data-off=".82"><h2 class="say">But first, we must map. Thousands of penetrator probes chart water, resources, and critical data for infrastructure and industry.</h2></section>
+</div>
+<section class="drop" data-frames="25"><div>
+  <canvas width="1024" height="576" role="img" aria-label="Film of the Melange test probe driving into desert ground"></canvas>
+  <div class="strip"><b aria-hidden="true">20</b><p>We dropped our probe 20 times from the maximum commercial drone height, and the airframe and the electronics inside survived every time.</p></div>
+</div></section>
+<section class="last"><h2 aria-label="We must look before we leap. And only then will the spice flow."><span class="fit" aria-hidden="true">We must look</span><span class="fit" aria-hidden="true">before we leap.</span><span class="fit" aria-hidden="true">And only then will</span><span class="fit" aria-hidden="true">the spice flow.</span></h2></section>
+<nav class="doors" aria-label="Next"><a href="careers.html">Join us</a><a href="contact.html">Talk to us</a></nav>
+</main>
+<footer class="foot">
+  <span>&copy; 2026 Melange Space Technologies Corp. Hawthorne, California</span>
+  <span>Ground: Shackleton crater, NASA LRO LOLA. Water shown is an illustration.</span>
+  <a href="https://www.linkedin.com/company/melange-space/" target="_blank" rel="noopener">LinkedIn</a>
+</footer>
+<script src="js/dem.js"></script>
+<script src="js/ground.js"></script>
+<script src="js/site.js"></script>
 </body>
 </html>
